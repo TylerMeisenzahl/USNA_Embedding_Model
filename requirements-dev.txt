@@ -1,0 +1,53 @@
+# USNA Embedding Model Pipeline - Development Dependencies
+# Additional packages for testing, development, and advanced features
+
+# Include all core dependencies
+-r requirements.txt
+
+# Testing framework
+pytest>=7.0.0                # Testing framework
+pytest-mock>=3.10.0          # Mocking utilities for tests
+pytest-cov>=4.0.0            # Test coverage reporting
+
+# Code quality and formatting
+black>=23.0.0                # Code formatter
+flake8>=6.0.0                # Linting tool
+mypy>=1.0.0                  # Type checking
+
+# Development tools
+ipython>=8.0.0               # Enhanced interactive Python shell
+jupyterlab>=4.0.0            # Advanced Jupyter environment
+
+# Advanced machine learning (optional)
+torch>=2.0.0                 # PyTorch for direct model usage
+transformers>=4.35.0         # HuggingFace transformers
+sentence-transformers>=2.2.2 # Sentence transformers library
+
+# Data visualization (optional)
+matplotlib>=3.7.0            # Basic plotting
+seaborn>=0.12.0              # Statistical data visualization
+plotly>=5.17.0               # Interactive plots
+
+# Progress tracking and utilities
+tqdm>=4.66.0                 # Progress bars
+rich>=13.7.0                 # Rich text and beautiful formatting
+
+# File handling and serialization
+h5py>=3.9.0                  # HDF5 file format support
+
+# Evaluation and metrics
+scikit-learn>=1.3.0          # Machine learning utilities
+datasets>=2.14.0             # HuggingFace datasets library
+
+# Advanced text processing
+spacy>=3.7.0                 # Advanced NLP library
+nltk>=3.8.1                  # Natural language toolkit
+
+# Search and retrieval
+rank-bm25>=0.2.2             # BM25 ranking algorithm
+faiss-cpu>=1.7.4             # Efficient similarity search
+
+# Performance optimization (optional)
+# Uncomment these for advanced optimization features
+# deepspeed>=0.12.0          # Deep learning optimization
+# bitsandbytes>=0.41.0       # 8-bit training and inference

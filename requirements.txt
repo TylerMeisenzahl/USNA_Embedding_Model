@@ -1,49 +1,21 @@
-# Core ML and NLP libraries
-torch>=2.0.0
-transformers>=4.35.0
-peft>=0.6.0
-accelerate>=0.24.0
-sentence-transformers>=2.2.2
+# USNA Embedding Model Pipeline - Core Dependencies
+# Educational project for undergraduate learning
 
-# PDF processing
-PyMuPDF>=1.23.0
-pypdf2>=3.0.1
+# Essential libraries for the pipeline
+PyMuPDF>=1.23.0              # PDF text extraction (fitz module)
+pandas>=2.0.0                # Data manipulation and analysis
+numpy>=1.24.0                # Numerical computing
+requests>=2.25.0             # HTTP requests for Ollama API
+jupyter>=1.0.0               # Jupyter notebook support
 
-# Text processing and chunking
-spacy>=3.7.0
-nltk>=3.8.1
-langchain>=0.0.350
-langchain-text-splitters>=0.0.1
+# Text processing (optional - for advanced chunking)
+langchain-text-splitters>=0.0.1  # Advanced text splitting strategies
 
-# Ollama for Gemma3:1b
-ollama>=0.1.7
+# Machine learning libraries (optional - for direct HuggingFace models)
+# Uncomment these if you want to use HuggingFace models directly instead of Ollama
+# torch>=2.0.0
+# transformers>=4.35.0
+# sentence-transformers>=2.2.2
 
-# Data manipulation and analysis
-pandas>=2.0.0
-numpy>=1.24.0
-scikit-learn>=1.3.0
-datasets>=2.14.0
-
-# Visualization
-matplotlib>=3.7.0
-seaborn>=0.12.0
-plotly>=5.17.0
-
-# Progress bars and utilities
-tqdm>=4.66.0
-rich>=13.7.0
-
-# Jupyter notebook support
-jupyter>=1.0.0
-ipywidgets>=8.1.0
-
-# File handling and serialization
-h5py>=3.9.0
-
-# Evaluation metrics
-rank-bm25>=0.2.2
-faiss-cpu>=1.7.4
-
-# Optional: For advanced optimization
-# deepspeed>=0.12.0  # Uncomment if using DeepSpeed
-# bitsandbytes>=0.41.0  # Uncomment for 8-bit training
+# Note: Ollama is installed separately from https://ollama.ai/
+# Required models: snowflake-arctic-embed2:latest, gemma3:1b
