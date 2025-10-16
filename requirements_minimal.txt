@@ -1,0 +1,21 @@
+# Minimal requirements for testing the pipeline components
+# Install these first to get basic functionality working
+
+# Core data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# PDF processing (essential)
+PyMuPDF>=1.23.0
+
+# Text processing
+langchain-text-splitters>=0.0.1
+
+# Jupyter notebook support
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# Optional: For full functionality (install after basic testing works)
+# torch>=2.0.0
+# transformers>=4.35.0
+# sentence-transformers>=2.2.2

@@ -1,0 +1,27 @@
+2025-10-15 15:21:37,855 - pdf_ingestion - INFO - PDFProcessor initialized with settings: {'extract_images': False, 'extract_tables': True, 'preserve_layout': True, 'clean_text': True}
+2025-10-15 15:21:37,858 - pdf_ingestion - INFO - Starting PDF text extraction for: pdfSources\Lora.pdf
+2025-10-15 15:21:38,524 - pdf_ingestion - ERROR - Error processing PDF pdfSources\Lora.pdf: document closed
+2025-10-15 15:23:01,374 - pdf_ingestion - INFO - PDFProcessor initialized with settings: {'extract_images': False, 'extract_tables': True, 'preserve_layout': True, 'clean_text': True}
+2025-10-15 15:23:01,376 - pdf_ingestion - INFO - Starting PDF text extraction for: pdfSources\Lora.pdf
+2025-10-15 15:23:01,933 - pdf_ingestion - ERROR - Error processing PDF pdfSources\Lora.pdf: document closed
+2025-10-15 15:23:15,318 - pdf_ingestion - INFO - PDFProcessor initialized with settings: {'extract_images': False, 'extract_tables': True, 'preserve_layout': True, 'clean_text': True}
+2025-10-15 15:23:15,320 - pdf_ingestion - INFO - Starting PDF text extraction for: pdfSources\Lora.pdf
+2025-10-15 15:23:15,795 - pdf_ingestion - ERROR - Error processing PDF pdfSources\Lora.pdf: document closed
+2025-10-15 15:24:42,617 - pdf_ingestion - INFO - PDFProcessor initialized with settings: {'extract_images': False, 'extract_tables': True, 'preserve_layout': True, 'clean_text': True}
+2025-10-15 15:24:42,619 - pdf_ingestion - INFO - Starting PDF text extraction for: pdfSources\Lora.pdf
+2025-10-15 15:24:43,207 - pdf_ingestion - ERROR - Error processing PDF pdfSources\Lora.pdf: document closed
+2025-10-15 15:26:14,351 - pdf_ingestion_simple - INFO - SimplePDFProcessor initialized.
+2025-10-15 15:26:14,353 - pdf_ingestion_simple - INFO - Opening PDF: Lora.pdf
+2025-10-15 15:26:14,359 - pdf_ingestion_simple - INFO - PDF has 26 pages
+2025-10-15 15:26:14,405 - pdf_ingestion_simple - INFO - Processed 10/26 pages
+2025-10-15 15:26:14,469 - pdf_ingestion_simple - INFO - Processed 20/26 pages
+2025-10-15 15:26:14,614 - pdf_ingestion_simple - INFO - Processed 26/26 pages
+2025-10-15 15:26:14,617 - pdf_ingestion_simple - INFO - Successfully extracted text from 26 pages
+2025-10-15 15:26:14,618 - pdf_ingestion_simple - INFO - Total characters: 83,150
+2025-10-15 15:26:14,619 - pdf_ingestion_simple - INFO - Total words: 13,683
+2025-10-15 15:28:20,244 - chunking_simple - INFO - SimpleChunker initialized.
+2025-10-15 15:28:20,246 - chunking_simple - INFO - Fixed-length chunking: 512 chars, 50 overlap
+2025-10-15 15:28:20,246 - chunking_simple - INFO - Generated 180 fixed-length chunks
+2025-10-15 15:28:20,247 - chunking_simple - INFO - Semantic chunking: max 512 chars
+2025-10-15 15:28:20,252 - chunking_simple - INFO - Generated 218 semantic chunks
+2025-10-15 15:28:20,253 - chunking_simple - INFO - Recursive chunking: 512 chars, 50 overlap
