@@ -246,6 +246,204 @@ class TestSimplePDFProcessor(unittest.TestCase):
         else:
             # Skip the test if no real PDF is available
             self.skipTest("No sample PDF file available for testing")
+    
+    def test_process_all_pdfs_in_folder_nonexistent_folder(self):
+        """Test processing PDFs from a non-existent folder."""
+        # Test with a folder that doesn't exist
+        nonexistent_folder = Path("nonexistent_folder")
+        result = self.processor.process_all_pdfs_in_folder(nonexistent_folder, show_progress=False)
+        
+        # Should return error information
+        self.assertIsInstance(result, dict)
+        self.assertEqual(result['total_files'], 0)
+        self.assertEqual(result['successful_count'], 0)
+        self.assertEqual(result['failed_count'], 1)
+        self.assertEqual(len(result['failed_files']), 1)
+        self.assertIn('Folder does not exist', result['failed_files'][0]['error'])
+    
+    def test_process_all_pdfs_in_folder_not_a_directory(self):
+        """Test processing PDFs when path is not a directory."""
+        # Create a temporary file (not a directory)
+        with tempfile.NamedTemporaryFile(suffix='.txt', delete=False) as temp_file:
+            temp_file.write(b"test content")
+            temp_file_path = Path(temp_file.name)
+        
+        try:
+            result = self.processor.process_all_pdfs_in_folder(temp_file_path, show_progress=False)
+            
+            # Should return error information
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result['total_files'], 0)
+            self.assertEqual(result['successful_count'], 0)
+            self.assertEqual(result['failed_count'], 1)
+            self.assertEqual(len(result['failed_files']), 1)
+            self.assertIn('Path is not a directory', result['failed_files'][0]['error'])
+        finally:
+            # Clean up
+            if temp_file_path.exists():
+                temp_file_path.unlink()
+    
+    def test_process_all_pdfs_in_folder_empty_folder(self):
+        """Test processing PDFs from an empty folder."""
+        # Create a temporary empty directory
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            result = self.processor.process_all_pdfs_in_folder(temp_path, show_progress=False)
+            
+            # Should return empty results
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result['total_files'], 0)
+            self.assertEqual(result['successful_count'], 0)
+            self.assertEqual(result['failed_count'], 0)
+            self.assertEqual(result['total_pages'], 0)
+            self.assertEqual(result['total_text_length'], 0)
+            self.assertEqual(len(result['successful_files']), 0)
+            self.assertEqual(len(result['failed_files']), 0)
+    
+    def test_process_all_pdfs_in_folder_with_mock_pdfs(self):
+        """Test processing multiple PDFs using mocked PDF files."""
+        # Create a temporary directory with mock PDF files
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            
+            # Create mock PDF files
+            pdf1_path = temp_path / "test1.pdf"
+            pdf2_path = temp_path / "test2.pdf"
+            pdf3_path = temp_path / "test3.pdf"
+            
+            # Create empty files (we'll mock the actual PDF processing)
+            pdf1_path.touch()
+            pdf2_path.touch()
+            pdf3_path.touch()
+            
+            # Mock the extract_text_from_pdf method to return different results
+            def mock_extract_text(pdf_path):
+                if "test1.pdf" in str(pdf_path):
+                    return {
+                        'text': 'This is test PDF 1 content.',
+                        'metadata': {'total_pages': 2},
+                        'page_count': 2,
+                        'total_characters': 30,
+                        'total_words': 6
+                    }
+                elif "test2.pdf" in str(pdf_path):
+                    return {
+                        'text': 'This is test PDF 2 content with more text.',
+                        'metadata': {'total_pages': 3},
+                        'page_count': 3,
+                        'total_characters': 45,
+                        'total_words': 9
+                    }
+                elif "test3.pdf" in str(pdf_path):
+                    return {}  # Simulate a failed extraction
+                else:
+                    return {}
+            
+            # Patch the extract_text_from_pdf method
+            with patch.object(self.processor, 'extract_text_from_pdf', side_effect=mock_extract_text):
+                result = self.processor.process_all_pdfs_in_folder(temp_path, show_progress=False)
+            
+            # Check the results
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result['total_files'], 3)
+            self.assertEqual(result['successful_count'], 2)  # 2 successful, 1 failed
+            self.assertEqual(result['failed_count'], 1)
+            self.assertEqual(result['total_pages'], 5)  # 2 + 3 pages
+            self.assertEqual(result['total_text_length'], 75)  # 30 + 45 characters
+            
+            # Check successful files
+            self.assertEqual(len(result['successful_files']), 2)
+            successful_files = result['successful_files']
+            
+            # Find the files by name
+            test1_file = next(f for f in successful_files if f['file_name'] == 'test1.pdf')
+            test2_file = next(f for f in successful_files if f['file_name'] == 'test2.pdf')
+            
+            self.assertEqual(test1_file['data']['page_count'], 2)
+            self.assertEqual(test2_file['data']['page_count'], 3)
+            
+            # Check failed files
+            self.assertEqual(len(result['failed_files']), 1)
+            failed_file = result['failed_files'][0]
+            self.assertIn('test3.pdf', failed_file['file'])
+            self.assertEqual(failed_file['error'], 'No text extracted or empty result')
+    
+    def test_process_all_pdfs_in_folder_with_exception(self):
+        """Test processing PDFs when an exception occurs during processing."""
+        # Create a temporary directory with a mock PDF file
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            pdf_path = temp_path / "error.pdf"
+            pdf_path.touch()
+            
+            # Mock the extract_text_from_pdf method to raise an exception
+            def mock_extract_text_with_error(pdf_path):
+                raise Exception("Simulated PDF processing error")
+            
+            # Patch the extract_text_from_pdf method
+            with patch.object(self.processor, 'extract_text_from_pdf', side_effect=mock_extract_text_with_error):
+                result = self.processor.process_all_pdfs_in_folder(temp_path, show_progress=False)
+            
+            # Check the results
+            self.assertIsInstance(result, dict)
+            self.assertEqual(result['total_files'], 1)
+            self.assertEqual(result['successful_count'], 0)
+            self.assertEqual(result['failed_count'], 1)
+            self.assertEqual(result['total_pages'], 0)
+            self.assertEqual(result['total_text_length'], 0)
+            
+            # Check failed files
+            self.assertEqual(len(result['failed_files']), 1)
+            failed_file = result['failed_files'][0]
+            self.assertIn('error.pdf', failed_file['file'])
+            self.assertIn('Simulated PDF processing error', failed_file['error'])
+    
+    def test_process_all_pdfs_in_folder_recursive_search(self):
+        """Test that the method searches recursively in subdirectories."""
+        # Create a temporary directory structure with PDFs in subdirectories
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            
+            # Create subdirectories
+            subdir1 = temp_path / "subdir1"
+            subdir2 = temp_path / "subdir2"
+            subdir1.mkdir()
+            subdir2.mkdir()
+            
+            # Create PDF files in different locations
+            pdf1_path = temp_path / "root.pdf"
+            pdf2_path = subdir1 / "nested1.pdf"
+            pdf3_path = subdir2 / "nested2.pdf"
+            
+            # Create empty files
+            pdf1_path.touch()
+            pdf2_path.touch()
+            pdf3_path.touch()
+            
+            # Mock the extract_text_from_pdf method
+            def mock_extract_text(pdf_path):
+                return {
+                    'text': f'Content from {pdf_path.name}',
+                    'metadata': {'total_pages': 1},
+                    'page_count': 1,
+                    'total_characters': 20,
+                    'total_words': 4
+                }
+            
+            # Patch the extract_text_from_pdf method
+            with patch.object(self.processor, 'extract_text_from_pdf', side_effect=mock_extract_text):
+                result = self.processor.process_all_pdfs_in_folder(temp_path, show_progress=False)
+            
+            # Check that all 3 PDFs were found (including those in subdirectories)
+            self.assertEqual(result['total_files'], 3)
+            self.assertEqual(result['successful_count'], 3)
+            self.assertEqual(result['failed_count'], 0)
+            
+            # Check that all files are in the successful_files list
+            file_names = [f['file_name'] for f in result['successful_files']]
+            self.assertIn('root.pdf', file_names)
+            self.assertIn('nested1.pdf', file_names)
+            self.assertIn('nested2.pdf', file_names)
 
 
 class TestPDFProcessingEducationalExamples(unittest.TestCase):
@@ -287,6 +485,51 @@ class TestPDFProcessingEducationalExamples(unittest.TestCase):
                 print("❌ Text extraction failed")
         else:
             self.skipTest("No sample PDF file available for workflow demo")
+    
+    def test_multi_pdf_processing_workflow(self):
+        """Demonstrate processing multiple PDFs from a folder."""
+        # Check if the pdfSources folder exists
+        pdf_sources_folder = Path("../pdfSources")
+        if pdf_sources_folder.exists():
+            print(f"\n=== Multi-PDF Processing Workflow Demo ===")
+            print(f"Processing all PDFs in: {pdf_sources_folder}")
+            
+            # Process all PDFs in the folder
+            result = self.processor.process_all_pdfs_in_folder(pdf_sources_folder, show_progress=True)
+            
+            if result['successful_count'] > 0:
+                print(f"\n✅ Multi-PDF processing successful!")
+                print(f"   - Total files found: {result['total_files']}")
+                print(f"   - Successfully processed: {result['successful_count']}")
+                print(f"   - Failed to process: {result['failed_count']}")
+                print(f"   - Total pages: {result['total_pages']}")
+                print(f"   - Total text: {result['total_text_length']:,} characters")
+                
+                # Show details for each successful file
+                print(f"\n📄 Processed Files:")
+                for file_info in result['successful_files']:
+                    data = file_info['data']
+                    print(f"   - {file_info['file_name']}:")
+                    print(f"     Pages: {data.get('page_count', 0)}")
+                    print(f"     Characters: {data.get('total_characters', 0):,}")
+                    print(f"     Words: {data.get('total_words', 0):,}")
+                
+                # Show any failed files
+                if result['failed_files']:
+                    print(f"\n❌ Failed Files:")
+                    for failed_file in result['failed_files']:
+                        print(f"   - {Path(failed_file['file']).name}: {failed_file['error']}")
+                
+                # Demonstrate how to access individual file data
+                if result['successful_files']:
+                    first_file = result['successful_files'][0]
+                    print(f"\n📝 Sample from first file ({first_file['file_name']}):")
+                    sample_text = first_file['data']['full_text'][:200]
+                    print(f"   {sample_text}...")
+            else:
+                print("❌ No PDFs were successfully processed")
+        else:
+            self.skipTest("No pdfSources folder available for multi-PDF demo")
 
 
 if __name__ == '__main__':

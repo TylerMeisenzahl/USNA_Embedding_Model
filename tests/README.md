@@ -16,10 +16,10 @@ Testing is the process of running your code with known inputs and checking that 
 
 ## Current Test Suite Statistics
 
-**Total Tests: 74 tests across 5 modules**
+**Total Tests: 81 tests across 5 modules**
 - ✅ **12 tests** - Chunking functionality (`test_chunking_simple.py`)
 - ✅ **18 tests** - Embedding generation (`test_embedding_simple.py`) 
-- ✅ **9 tests** - PDF processing (`test_pdf_simple.py`)
+- ✅ **16 tests** - PDF processing (`test_pdf_simple.py`) - *Now includes multi-PDF batch processing*
 - ✅ **18 tests** - Question generation (`test_question_simple.py`)
 - ✅ **17 tests** - Dataset building (`test_dataset_builder_simple.py`)
 
@@ -40,6 +40,9 @@ Tests the PDF text extraction functionality using the SimplePDFProcessor.
 - Error handling for corrupted files
 - Metadata collection (page count, file size)
 - Text cleaning and formatting
+- **Multi-PDF batch processing** (NEW!)
+- **Recursive folder scanning** (NEW!)
+- **Batch processing error handling** (NEW!)
 - Mock testing with PyMuPDF
 
 **Key concepts demonstrated:**
@@ -47,6 +50,9 @@ Tests the PDF text extraction functionality using the SimplePDFProcessor.
 - Exception handling
 - Data validation
 - Mock objects (simulating files)
+- **Batch processing patterns** (NEW!)
+- **Directory traversal and file discovery** (NEW!)
+- **Error aggregation and reporting** (NEW!)
 - Educational testing patterns
 
 ### `test_chunking_simple.py`

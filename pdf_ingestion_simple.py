@@ -220,6 +220,143 @@ class SimplePDFProcessor:
             # and return an empty dictionary to indicate failure
             logger.error(f"Error processing PDF {pdf_path}: {str(e)}")
             return {}  # Empty dictionary indicates the operation failed
+    
+    def process_all_pdfs_in_folder(self, folder_path: Path, show_progress: bool = True) -> Dict[str, Any]:
+        """
+        Process all PDF files in a specified folder.
+        
+        This method demonstrates batch processing - handling multiple files at once.
+        It's useful for processing research papers, documents, or any collection of PDFs.
+        
+        Args:
+            folder_path: Path to the folder containing PDF files
+            show_progress: Whether to show progress messages during processing
+            
+        Returns:
+            Dictionary containing:
+            - 'successful_files': List of successfully processed files with their data
+            - 'failed_files': List of files that failed to process with error messages
+            - 'total_files': Total number of PDF files found
+            - 'successful_count': Number of files successfully processed
+            - 'failed_count': Number of files that failed to process
+            - 'total_pages': Total pages processed across all files
+            - 'total_text_length': Total characters of text extracted
+        """
+        if show_progress:
+            print(f"🔍 Scanning folder: {folder_path}")
+        
+        # Validate that the folder exists
+        if not folder_path.exists():
+            error_msg = f"Folder does not exist: {folder_path}"
+            logger.error(error_msg)
+            return {
+                'successful_files': [],
+                'failed_files': [{'file': str(folder_path), 'error': error_msg}],
+                'total_files': 0,
+                'successful_count': 0,
+                'failed_count': 1,
+                'total_pages': 0,
+                'total_text_length': 0
+            }
+        
+        if not folder_path.is_dir():
+            error_msg = f"Path is not a directory: {folder_path}"
+            logger.error(error_msg)
+            return {
+                'successful_files': [],
+                'failed_files': [{'file': str(folder_path), 'error': error_msg}],
+                'total_files': 0,
+                'successful_count': 0,
+                'failed_count': 1,
+                'total_pages': 0,
+                'total_text_length': 0
+            }
+        
+        # Find all PDF files in the folder
+        # The '**' means search recursively in subdirectories too
+        # The '*.pdf' pattern matches files ending with .pdf
+        pdf_files = list(folder_path.glob("**/*.pdf"))
+        
+        if show_progress:
+            print(f"📄 Found {len(pdf_files)} PDF file(s)")
+        
+        if not pdf_files:
+            if show_progress:
+                print("⚠️  No PDF files found in the specified folder")
+            return {
+                'successful_files': [],
+                'failed_files': [],
+                'total_files': 0,
+                'successful_count': 0,
+                'failed_count': 0,
+                'total_pages': 0,
+                'total_text_length': 0
+            }
+        
+        # Process each PDF file
+        successful_files = []
+        failed_files = []
+        total_pages = 0
+        total_text_length = 0
+        
+        for i, pdf_file in enumerate(pdf_files, 1):
+            if show_progress:
+                print(f"📖 Processing file {i}/{len(pdf_files)}: {pdf_file.name}")
+            
+            try:
+                # Use the existing extract_text_from_pdf method
+                result = self.extract_text_from_pdf(pdf_file)
+                
+                # Check if extraction was successful
+                if result and 'full_text' in result and result['full_text']:
+                    successful_files.append({
+                        'file_path': str(pdf_file),
+                        'file_name': pdf_file.name,
+                        'data': result
+                    })
+                    total_pages += result.get('page_count', 0)
+                    total_text_length += len(result.get('full_text', ''))
+                    
+                    if show_progress:
+                        print(f"   ✅ Success: {result.get('page_count', 0)} pages, {len(result.get('full_text', ''))} characters")
+                else:
+                    failed_files.append({
+                        'file': str(pdf_file),
+                        'error': 'No text extracted or empty result'
+                    })
+                    if show_progress:
+                        print(f"   ❌ Failed: No text extracted")
+                        
+            except Exception as e:
+                error_msg = f"Error processing {pdf_file.name}: {str(e)}"
+                failed_files.append({
+                    'file': str(pdf_file),
+                    'error': error_msg
+                })
+                logger.error(error_msg)
+                if show_progress:
+                    print(f"   ❌ Failed: {str(e)}")
+        
+        # Create summary result
+        result = {
+            'successful_files': successful_files,
+            'failed_files': failed_files,
+            'total_files': len(pdf_files),
+            'successful_count': len(successful_files),
+            'failed_count': len(failed_files),
+            'total_pages': total_pages,
+            'total_text_length': total_text_length
+        }
+        
+        if show_progress:
+            print(f"\n📊 Processing Summary:")
+            print(f"   Total files: {result['total_files']}")
+            print(f"   Successful: {result['successful_count']}")
+            print(f"   Failed: {result['failed_count']}")
+            print(f"   Total pages: {result['total_pages']}")
+            print(f"   Total text: {result['total_text_length']:,} characters")
+        
+        return result
 
 # This section only runs when the file is executed directly (not when imported)
 # This is a common Python pattern for testing and demonstration code
