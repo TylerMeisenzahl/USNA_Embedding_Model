@@ -14,10 +14,25 @@ Testing is the process of running your code with known inputs and checking that 
 4. **Enable Refactoring**: Change code safely knowing tests will catch issues
 5. **Build Confidence**: Know that your code works correctly
 
+## Current Test Suite Statistics
+
+**Total Tests: 74 tests across 5 modules**
+- ✅ **12 tests** - Chunking functionality (`test_chunking_simple.py`)
+- ✅ **18 tests** - Embedding generation (`test_embedding_simple.py`) 
+- ✅ **9 tests** - PDF processing (`test_pdf_simple.py`)
+- ✅ **18 tests** - Question generation (`test_question_simple.py`)
+- ✅ **17 tests** - Dataset building (`test_dataset_builder_simple.py`)
+
+**Educational Focus:**
+- All tests include extensive documentation for undergraduate learning
+- Mock-based testing eliminates external dependencies
+- Tests demonstrate real-world Operations Research applications
+- Beginner-friendly explanations of testing concepts
+
 ## Test Files in This Directory
 
-### `test_pdf_ingestion.py`
-Tests the PDF text extraction functionality.
+### `test_pdf_simple.py`
+Tests the PDF text extraction functionality using the SimplePDFProcessor.
 
 **What it tests:**
 - PDF file validation (exists, correct format)
@@ -25,15 +40,17 @@ Tests the PDF text extraction functionality.
 - Error handling for corrupted files
 - Metadata collection (page count, file size)
 - Text cleaning and formatting
+- Mock testing with PyMuPDF
 
 **Key concepts demonstrated:**
 - File I/O testing
 - Exception handling
 - Data validation
 - Mock objects (simulating files)
+- Educational testing patterns
 
-### `test_chunking_strategies.py`
-Tests the text chunking algorithms.
+### `test_chunking_simple.py`
+Tests the text chunking algorithms using the SimpleChunker.
 
 **What it tests:**
 - Fixed-length chunking with overlap
@@ -41,28 +58,66 @@ Tests the text chunking algorithms.
 - Recursive character splitting
 - Edge cases (empty text, very short text)
 - Chunk size validation
+- Input validation and error handling
 
 **Key concepts demonstrated:**
 - Algorithm testing
 - Boundary condition testing
 - String manipulation validation
 - Performance considerations
+- Educational chunking strategies
 
-### `test_question_generator.py`
-Tests the AI-powered question generation.
+### `test_question_simple.py`
+Tests the AI-powered question generation using the SimpleQuestionGenerator.
 
 **What it tests:**
-- Ollama API connection
+- Ollama API connection (mocked)
 - Question generation for text chunks
 - Response parsing and cleaning
 - Error handling for API failures
 - Batch processing
+- Question parsing from different formats
 
 **Key concepts demonstrated:**
-- API testing
+- API testing with mocks
 - Mock HTTP requests
 - Text parsing validation
-- Async operation testing
+- Educational question generation concepts
+
+### `test_embedding_simple.py`
+Tests the embedding generation using the SimpleOllamaEmbeddingGenerator.
+
+**What it tests:**
+- Ollama API connection (mocked)
+- Single embedding generation
+- Batch embedding processing
+- Model availability checking
+- Error handling for API failures
+- Input validation
+
+**Key concepts demonstrated:**
+- API testing with mocks
+- Vector embedding concepts
+- Batch processing patterns
+- Educational embedding generation
+
+### `test_dataset_builder_simple.py`
+Tests the dataset building functionality using the SimpleDatasetBuilder.
+
+**What it tests:**
+- Query-passage pair creation
+- Triplet dataset creation
+- File I/O operations (save/load)
+- Pandas DataFrame conversion
+- Dataset summary statistics
+- Data validation and error handling
+
+**Key concepts demonstrated:**
+- Dataset creation for machine learning
+- Data structure validation
+- File I/O testing
+- Pandas integration
+- Educational dataset building concepts
 
 ## How to Run Tests
 
@@ -83,23 +138,32 @@ pytest tests/ -v
 
 ### Running Specific Test Files
 ```bash
-# Test only PDF ingestion
-pytest tests/test_pdf_ingestion.py
+# Test only PDF processing
+pytest tests/test_pdf_simple.py
 
 # Test only chunking strategies
-pytest tests/test_chunking_strategies.py
+pytest tests/test_chunking_simple.py
 
 # Test only question generation
-pytest tests/test_question_generator.py
+pytest tests/test_question_simple.py
+
+# Test only embedding generation
+pytest tests/test_embedding_simple.py
+
+# Test only dataset building
+pytest tests/test_dataset_builder_simple.py
 ```
 
 ### Running Specific Test Functions
 ```bash
 # Test a specific function
-pytest tests/test_pdf_ingestion.py::test_extract_text_from_pdf
+pytest tests/test_pdf_simple.py::test_extract_text_from_pdf_with_real_file
 
 # Test functions matching a pattern
 pytest tests/ -k "test_chunking"
+pytest tests/ -k "test_embedding"
+pytest tests/ -k "test_question"
+pytest tests/ -k "test_dataset"
 ```
 
 ## Understanding Test Output
@@ -107,30 +171,29 @@ pytest tests/ -k "test_chunking"
 ### Successful Test Run
 ```
 ========================= test session starts =========================
-tests/test_pdf_ingestion.py::test_extract_text_from_pdf PASSED [ 25%]
-tests/test_chunking_strategies.py::test_fixed_length_chunking PASSED [ 50%]
-tests/test_question_generator.py::test_generate_questions PASSED [ 75%]
-tests/test_question_generator.py::test_ollama_connection PASSED [100%]
-========================= 4 passed in 2.34s =========================
+tests/test_pdf_simple.py::test_extract_text_from_pdf_with_real_file PASSED [ 2%]
+tests/test_chunking_simple.py::test_fixed_length_chunking_basic PASSED [ 4%]
+tests/test_embedding_simple.py::test_generate_embedding_with_mock PASSED [ 6%]
+tests/test_question_simple.py::test_generate_questions_for_chunk_with_mock PASSED [ 8%]
+...
+========================= 74 passed in 28.59s =========================
 ```
 
 ### Failed Test Run
 ```
 ========================= test session starts =========================
-tests/test_pdf_ingestion.py::test_extract_text_from_pdf FAILED [ 25%]
-tests/test_chunking_strategies.py::test_fixed_length_chunking PASSED [ 50%]
+tests/test_pdf_simple.py::test_extract_text_from_pdf_with_nonexistent_file FAILED [ 2%]
+tests/test_chunking_simple.py::test_fixed_length_chunking_basic PASSED [ 4%]
 
 ================================ FAILURES ================================
-_________________ test_extract_text_from_pdf _________________
+_________________ test_extract_text_from_pdf_with_nonexistent_file _________________
 
-def test_extract_text_from_pdf():
-    processor = SimplePDFProcessor()
-    result = processor.extract_text_from_pdf("nonexistent.pdf")
->   assert result["total_pages"] == 0
-E   AssertionError: assert {} == 0
-E    +  where {} = result["total_pages"]
+def test_extract_text_from_pdf_with_nonexistent_file():
+    result = self.processor.extract_text_from_pdf(Path("nonexistent.pdf"))
+>   self.assertEqual(result, {})
+E   AssertionError: None != {}
 
-tests/test_pdf_ingestion.py:45: AssertionError
+tests/test_pdf_simple.py:56: AssertionError
 ========================= 1 failed, 1 passed in 1.23s =========================
 ```
 
@@ -253,6 +316,40 @@ pytest -l
 pytest -v -s  # Verbose output with print statements
 ```
 
+## Educational Testing Approach
+
+This test suite is specifically designed for undergraduate Operations Research students learning about:
+- **Software Testing Fundamentals** - How to write and run tests
+- **API Integration Testing** - Testing external service interactions
+- **Mock Objects** - Simulating external dependencies
+- **Error Handling** - Testing edge cases and failure scenarios
+- **Code Validation** - Ensuring functionality works as expected
+
+### Key Educational Features
+
+1. **Extensive Documentation** - Every test includes detailed comments explaining:
+   - What the test is checking
+   - Why this test is important
+   - How the test works
+   - What concepts it demonstrates
+
+2. **Mock-Based Testing** - All external API calls are mocked, so tests run without:
+   - Ollama server running
+   - Internet connection
+   - External dependencies
+
+3. **Operations Research Context** - Tests include OR-specific examples:
+   - Linear programming concepts
+   - Optimization terminology
+   - Research paper processing
+   - Academic content analysis
+
+4. **Beginner-Friendly Structure** - Tests are organized to help students learn:
+   - Basic functionality tests first
+   - Edge case testing
+   - Error handling patterns
+   - Educational examples and demonstrations
+
 ## Best Practices
 
 ### 1. Write Clear Test Names
@@ -315,11 +412,7 @@ pip install pytest pytest-mock
 ```
 
 ### Ollama Connection Issues
-Some tests require Ollama to be running. If you don't have Ollama set up:
-```bash
-# Skip tests that require Ollama
-pytest tests/ -m "not ollama"
-```
+All tests use mocked Ollama API calls, so you don't need Ollama running to run the tests. The tests simulate API responses to ensure they work without external dependencies.
 
 ### File Permission Issues
 Make sure you have write permissions in the project directory for creating test files.
