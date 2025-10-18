@@ -15,7 +15,8 @@ langchain-text-splitters>=0.0.1
 jupyter>=1.0.0
 ipykernel>=6.0.0
 
-# Optional: For full functionality (install after basic testing works)
-# torch>=2.0.0
-# transformers>=4.35.0
-# sentence-transformers>=2.2.2
+# GPU acceleration and ML libraries (install PyTorch with CUDA support)
+# Install with: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0.0
+transformers>=4.35.0
+sentence-transformers>=2.2.2

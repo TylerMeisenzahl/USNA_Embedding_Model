@@ -93,15 +93,56 @@ OLLAMA_BASE_URL = "http://localhost:11434"  # Default Ollama URL
 # Model cache directory (for any cached models)
 MODEL_CACHE_DIR = MODELS_DIR / "ollama_cache"
 
-# Educational Note: Conditional Assignment
-# This uses a ternary operator: value_if_true if condition else value_if_false
-# It checks if CUDA_VISIBLE_DEVICES is set, and uses "cuda" if yes, "cpu" if no
-DEVICE = "cuda" if os.environ.get("CUDA_VISIBLE_DEVICES") else "cpu"
+# Educational Note: GPU Detection and Device Configuration
+# We check for GPU availability using PyTorch's CUDA detection
+# This is more reliable than just checking environment variables
+
+def check_gpu_available():
+    """Check if GPU is available for PyTorch operations."""
+    try:
+        import torch
+        return torch.cuda.is_available()
+    except ImportError:
+        return False
+
+def get_gpu_info():
+    """Get GPU information if available."""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return {
+                "name": torch.cuda.get_device_name(0),
+                "memory_total": torch.cuda.get_device_properties(0).total_memory,
+                "memory_allocated": torch.cuda.memory_allocated(0),
+                "memory_cached": torch.cuda.memory_reserved(0),
+                "cuda_version": torch.version.cuda
+            }
+        return None
+    except ImportError:
+        return None
+
+def get_gpu_memory_info():
+    """Get current GPU memory usage information."""
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return {
+                "allocated_mb": torch.cuda.memory_allocated(0) / 1024**2,
+                "cached_mb": torch.cuda.memory_reserved(0) / 1024**2,
+                "total_mb": torch.cuda.get_device_properties(0).total_memory / 1024**2,
+                "free_mb": (torch.cuda.get_device_properties(0).total_memory - torch.cuda.memory_reserved(0)) / 1024**2
+            }
+        return None
+    except ImportError:
+        return None
+
+# Device configuration with proper GPU detection
+DEVICE = "cuda" if check_gpu_available() else "cpu"
 
 # Model device configuration (optimized for various hardware)
 # Note: Ollama handles device management internally
-DEVICE_TYPE = "auto"  # Let Ollama choose the best device (CPU/GPU)
-BATCH_SIZE = 4  # Batch size for embedding generation (conservative for educational use)
+DEVICE_TYPE = "cuda" if check_gpu_available() else "cpu"  # Use GPU if available
+BATCH_SIZE = 8 if check_gpu_available() else 4  # Larger batch size for GPU
 
 # =============================================================================
 # PDF PROCESSING CONFIGURATION

@@ -1,21 +1,132 @@
-# USNA Embedding Model Pipeline - Core Dependencies
-# Educational project for undergraduate learning
+# USNA Embedding Model Pipeline - Complete Dependencies
+# Educational project for undergraduate learning with GPU acceleration support
 
-# Essential libraries for the pipeline
-PyMuPDF>=1.23.0              # PDF text extraction (fitz module)
+# =============================================================================
+# CORE DEPENDENCIES (Essential for basic functionality)
+# =============================================================================
+
+# Data processing and manipulation
 pandas>=2.0.0                # Data manipulation and analysis
 numpy>=1.24.0                # Numerical computing
-requests>=2.25.0             # HTTP requests for Ollama API
-jupyter>=1.0.0               # Jupyter notebook support
 
-# Text processing (optional - for advanced chunking)
+# PDF processing (essential for document ingestion)
+PyMuPDF>=1.23.0              # PDF text extraction (fitz module)
+
+# HTTP requests and API communication
+requests>=2.25.0             # HTTP requests for Ollama API
+
+# Jupyter notebook support
+jupyter>=1.0.0               # Jupyter notebook support
+ipykernel>=6.0.0             # Jupyter kernel support
+
+# =============================================================================
+# TEXT PROCESSING AND CHUNKING
+# =============================================================================
+
+# Advanced text splitting strategies
 langchain-text-splitters>=0.0.1  # Advanced text splitting strategies
 
-# Machine learning libraries (optional - for direct HuggingFace models)
-# Uncomment these if you want to use HuggingFace models directly instead of Ollama
-# torch>=2.0.0
-# transformers>=4.35.0
-# sentence-transformers>=2.2.2
+# Advanced NLP libraries (optional but recommended)
+spacy>=3.7.0                 # Advanced NLP library
+nltk>=3.8.1                  # Natural language toolkit
+
+# =============================================================================
+# MACHINE LEARNING AND GPU ACCELERATION
+# =============================================================================
+
+# PyTorch with CUDA support (GPU acceleration)
+# Install with: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0.0                 # PyTorch for deep learning
+torchvision>=0.20.0          # Computer vision utilities
+torchaudio>=2.0.0            # Audio processing utilities
+
+# HuggingFace ecosystem
+transformers>=4.35.0         # HuggingFace transformers library
+sentence-transformers>=2.2.2 # Sentence transformers library
+datasets>=2.14.0             # HuggingFace datasets library
+
+# Machine learning utilities
+scikit-learn>=1.3.0          # Machine learning utilities
+
+# =============================================================================
+# SEARCH AND RETRIEVAL
+# =============================================================================
+
+# Efficient similarity search
+faiss-cpu>=1.7.4             # Efficient similarity search (CPU version)
+faiss-gpu>=1.7.4           # GPU version (uncomment if you have GPU and want faster search)
+
+# Ranking algorithms
+rank-bm25>=0.2.2             # BM25 ranking algorithm
+
+# =============================================================================
+# DATA VISUALIZATION
+# =============================================================================
+
+# Basic plotting
+matplotlib>=3.7.0            # Basic plotting library
+seaborn>=0.12.0              # Statistical data visualization
+plotly>=5.17.0               # Interactive plots
+
+# =============================================================================
+# DEVELOPMENT AND TESTING TOOLS
+# =============================================================================
+
+# Testing framework
+pytest>=7.0.0                # Testing framework
+pytest-mock>=3.10.0          # Mocking utilities for tests
+pytest-cov>=4.0.0            # Test coverage reporting
+
+# Code quality and formatting
+black>=23.0.0                # Code formatter
+flake8>=6.0.0                # Linting tool
+mypy>=1.0.0                  # Type checking
+
+# Development tools
+ipython>=8.0.0               # Enhanced interactive Python shell
+jupyterlab>=4.0.0            # Advanced Jupyter environment
+
+# =============================================================================
+# UTILITIES AND PROGRESS TRACKING
+# =============================================================================
+
+# Progress tracking
+tqdm>=4.66.0                 # Progress bars
+rich>=13.7.0                 # Rich text and beautiful formatting
+
+# File handling and serialization
+h5py>=3.9.0                  # HDF5 file format support
+
+# =============================================================================
+# PERFORMANCE OPTIMIZATION (OPTIONAL)
+# =============================================================================
+
+# Uncomment these for advanced optimization features
+deepspeed>=0.12.0          # Deep learning optimization
+bitsandbytes>=0.41.0       # 8-bit training and inference
+
+# =============================================================================
+# EXTERNAL DEPENDENCIES
+# =============================================================================
 
 # Note: Ollama is installed separately from https://ollama.ai/
 # Required models: snowflake-arctic-embed2:latest, gemma3:1b
+
+# =============================================================================
+# INSTALLATION INSTRUCTIONS
+# =============================================================================
+
+# 1. Install basic requirements:
+#    pip install -r requirements.txt
+
+# 2. For GPU acceleration, install PyTorch with CUDA support:
+#    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# 3. Install Ollama separately from https://ollama.ai/
+
+# 4. Pull required models:
+#    ollama pull snowflake-arctic-embed2:latest
+#    ollama pull gemma3:1b
+
+# 5. For development, install additional tools:
+#    pip install black flake8 mypy pytest pytest-cov

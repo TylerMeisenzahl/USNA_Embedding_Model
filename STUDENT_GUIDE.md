@@ -2,6 +2,46 @@
 
 This guide provides detailed explanations of key concepts, Python programming topics, and troubleshooting tips for the USNA Embedding Model Pipeline project.
 
+## 🚀 GPU Acceleration Setup
+
+### Hardware Requirements
+- **NVIDIA GPU** with CUDA support (RTX 4070, RTX 4080, RTX 4090, etc.)
+- **CUDA 12.x** compatible drivers
+- **12GB+ VRAM** recommended for optimal performance
+
+### Installation Steps
+
+1. **Install NVIDIA Drivers**
+   - Download from: https://www.nvidia.com/drivers/
+   - Install the latest Game Ready or Studio drivers
+   - Verify with: `nvidia-smi` in terminal
+
+2. **Install PyTorch with CUDA Support**
+   ```bash
+   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+   ```
+
+3. **Install Additional ML Libraries**
+   ```bash
+   pip install transformers>=4.35.0 sentence-transformers>=2.2.2
+   ```
+
+4. **Verify GPU Setup**
+   - Run the GPU verification cell in `01_exploration_notebook.ipynb`
+   - Check that PyTorch detects your GPU
+   - Test tensor operations on GPU
+
+### Performance Benefits
+- **10-50x faster** embedding generation
+- **Larger batch sizes** for better throughput
+- **Automatic GPU detection** in the pipeline
+- **Memory optimization** for your specific GPU
+
+### Troubleshooting GPU Issues
+- **CUDA out of memory**: Reduce batch size in `config.py`
+- **GPU not detected**: Check NVIDIA drivers and CUDA installation
+- **Ollama not using GPU**: Ollama automatically uses GPU if available
+
 ## 📚 Glossary of Key Terms
 
 ### AI and Machine Learning Terms

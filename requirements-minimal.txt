@@ -1,0 +1,53 @@
+# USNA Embedding Model Pipeline - Minimal Dependencies
+# Install these first to get basic functionality working
+
+# =============================================================================
+# ESSENTIAL CORE DEPENDENCIES
+# =============================================================================
+
+# Data processing
+pandas>=2.0.0                # Data manipulation and analysis
+numpy>=1.24.0                # Numerical computing
+
+# PDF processing (essential)
+PyMuPDF>=1.23.0              # PDF text extraction (fitz module)
+
+# HTTP requests
+requests>=2.25.0             # HTTP requests for Ollama API
+
+# Jupyter notebook support
+jupyter>=1.0.0               # Jupyter notebook support
+ipykernel>=6.0.0             # Jupyter kernel support
+
+# =============================================================================
+# TEXT PROCESSING
+# =============================================================================
+
+# Advanced text splitting strategies
+langchain-text-splitters>=0.0.1  # Advanced text splitting strategies
+
+# =============================================================================
+# MACHINE LEARNING (GPU ACCELERATION)
+# =============================================================================
+
+# PyTorch with CUDA support (GPU acceleration)
+# Install with: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0.0                 # PyTorch for deep learning
+transformers>=4.35.0         # HuggingFace transformers library
+sentence-transformers>=2.2.2 # Sentence transformers library
+
+# =============================================================================
+# INSTALLATION INSTRUCTIONS
+# =============================================================================
+
+# 1. Install minimal requirements:
+#    pip install -r requirements-minimal.txt
+
+# 2. For GPU acceleration, install PyTorch with CUDA support:
+#    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# 3. Install Ollama separately from https://ollama.ai/
+
+# 4. Pull required models:
+#    ollama pull snowflake-arctic-embed2:latest
+#    ollama pull gemma3:1b
